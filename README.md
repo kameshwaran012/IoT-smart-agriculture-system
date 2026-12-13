@@ -159,4 +159,4 @@ without qualified supervision and a properly insulated enclosure.
 
 ## Author
 
-COOL — Embedded Systems Internship, Week 4 Major Project
+Kameshwaran M, BE Electronics and Communication Engineering
