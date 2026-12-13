@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Agriculture Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:Arial;background:#052e16;color:#ecfdf5;margin:0;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card,.panel{background:#14532d;border-radius:14px;padding:16px}.value{font-size:30px;font-weight:bold}
+.panel{margin-top:16px}input,button{padding:10px;border:0;border-radius:8px}</style></head>
+<body><h1>🌱 IoT Smart Agriculture</h1>
+<p>ESP32 IP <input id="host" placeholder="192.168.1.50"> <button onclick="connect()">Connect</button>
+<span id="status">Demo mode</span></p>
+<div class="cards">
+<div class="card">Soil<div class="value" id="soil">--%</div></div>
+<div class="card">Temperature<div class="value" id="temp">--°C</div></div>
+<div class="card">Humidity<div class="value" id="hum">--%</div></div>
+<div class="card">Light<div class="value" id="light">--%</div></div>
+<div class="card">Pump<div class="value" id="pump">--</div></div></div>
+<div class="panel"><canvas id="chart"></canvas></div>
+<script>
+let base='',t=0,labels=[],soil=[],temp=[],light=[];
+const chart=new Chart(document.getElementById('chart'),{type:'line',data:{labels,datasets:[
+{label:'Soil %',data:soil,borderColor:'#4ade80',tension:.3},
+{label:'Temp °C',data:temp,borderColor:'#fb923c',tension:.3},
+{label:'Light %',data:light,borderColor:'#facc15',tension:.3}]}});
+function connect(){const h=document.getElementById('host').value.trim();
+base=h?'http://'+h:'';document.getElementById('status').textContent=base?'ESP32 mode':'Demo mode';refresh();}
+function demo(){t+=5;const s=42+28*Math.sin(t/45);
+return{timestamp_ms:t*1000,soil_moisture_percent:+s.toFixed(1),
+temperature_c:+(30+3*Math.sin(t/50)).toFixed(1),humidity_percent:+(58+10*Math.sin(t/70)).toFixed(0),
+light_percent:+(58+38*Math.sin(t/60)).toFixed(0),pump_on:s<=35};}
+async function refresh(){let r;try{r=base?await(await fetch(base+'/api/latest')).json():demo();}
+catch(e){r=demo();document.getElementById('status').textContent='ESP32 unreachable; demo';}
+document.getElementById('soil').textContent=r.soil_moisture_percent+'%';
+document.getElementById('temp').textContent=r.temperature_c+'°C';
+document.getElementById('hum').textContent=r.humidity_percent+'%';
+document.getElementById('light').textContent=r.light_percent+'%';
+document.getElementById('pump').textContent=r.pump_on?'ON':'OFF';
+labels.push(Math.round(r.timestamp_ms/1000)+'s');soil.push(r.soil_moisture_percent);
+temp.push(r.temperature_c);light.push(r.light_percent);
+if(labels.length>60){labels.shift();soil.shift();temp.shift();light.shift();}
+chart.update();}
+refresh();setInterval(refresh,5000);
+</script></body></html>

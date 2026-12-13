@@ -1,0 +1,7 @@
+secrets.h
+*.hex
+*.elf
+*.o
+__pycache__/
+*.pyc
+.DS_Store
